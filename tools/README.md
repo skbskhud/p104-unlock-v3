@@ -362,3 +362,28 @@ A：不能。C# 常驻进程和 Python 脚本会互相改寄存器。停掉一�
 - BYOVD 驱动会被杀软/EDR 拦截；
 - 修改 PCIe 链路能力可能违反某些地区的法规/保修条款；
 - **只对你拥有的硬件、在你自己的责任范围内使用。**
+
+
+---
+
+## Physical PCIe Gen2 x16 via Link Disable / Detect (2026-12-17, experimental)
+
+Two standalone Python tools add a real link-width retrain path in addition to
+the declaration-layer v1.3 workflow. See
+[`docs/10-physical-gen2-x16-link-disable.md`](../docs/10-physical-gen2-x16-link-disable.md)
+for the full register sequence, hardware results, risks and recovery.
+
+| Tool | Purpose |
+|---|---|
+| `p104_x16_unlock.py` | Single card: prepare registers, PnP-disable GPU, pulse Link Disable on root port, re-enable, verify Gen2 x16 |
+| `p104_x16_multi.py` | Multiple cards: one root port per card, target width = min(16, root port max width) |
+
+```powershell
+python tools\p104_x16_unlock.py --status
+python tools\p104_x16_unlock.py
+python tools\p104_x16_multi.py --status
+python tools\p104_x16_multi.py
+```
+
+These tools stop the v1.3 holder before writing. Link Disable can drop the
+card from the bus; recovery is a full AC power-off for at least 30 seconds.
